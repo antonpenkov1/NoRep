@@ -12,6 +12,7 @@ final class WatchWorkoutManager: NSObject, ObservableObject {
         var blockTitle = ""
         var label = ""
         var timeText = ""
+        var progress: Double?
         var kind = "prepare"
         var roundsText: String?
         var showsRoundButton = false
@@ -63,6 +64,18 @@ final class WatchWorkoutManager: NSObject, ObservableObject {
         engine.stop()
     }
 
+    /// End without saving to the iPhone journal or Apple Health.
+    func discard() {
+        resultSent = true
+        engine.onEvent = nil
+        engine.onTick = nil
+        engine.stop()
+        guard let session else { return }
+        self.session = nil
+        session.end()
+        session.associatedWorkoutBuilder().discardWorkout()
+    }
+
     // MARK: - Internals
 
     private func wireEngine() {
@@ -96,6 +109,10 @@ final class WatchWorkoutManager: NSObject, ObservableObject {
         guard let segment = snapshot.segment, snapshot.state != .finished else { return }
 
         var timeText: String
+        var progress: Double?
+        if let duration = segment.duration, duration > 0 {
+            progress = max(0, min(1, snapshot.segmentElapsed / duration))
+        }
         if let duration = segment.duration, !segment.countsUp {
             let remaining = duration - snapshot.segmentElapsed
             timeText = segment.kind == .prepare
@@ -109,6 +126,7 @@ final class WatchWorkoutManager: NSObject, ObservableObject {
             blockTitle: segment.blockTitle,
             label: segment.label,
             timeText: timeText,
+            progress: progress,
             kind: segment.kind.rawValue,
             roundsText: segment.tracksRounds ? "\(rounds)" : nil,
             showsRoundButton: segment.tracksRounds,
@@ -149,7 +167,7 @@ final class WatchWorkoutManager: NSObject, ObservableObject {
     private func startHealthSession() {
         #if DEBUG
         // Screenshot automation: skip the Health permission sheet in demo mode.
-        if UserDefaults.standard.bool(forKey: "DemoWorkout") { return }
+        if UserDefaults.standard.string(forKey: "DemoWorkout") != nil { return }
         #endif
         guard HKHealthStore.isHealthDataAvailable() else { return }
         let configuration = HKWorkoutConfiguration()

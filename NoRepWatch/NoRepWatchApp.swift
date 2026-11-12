@@ -10,12 +10,10 @@ struct NoRepWatchApp: App {
     var body: some Scene {
         WindowGroup {
             NavigationStack {
-                if isDemoWorkout {
-                    WatchWorkoutView(plan: WorkoutPlan(
-                        type: .emom,
-                        blocks: [MixBlock(block: .emom(EmomConfig(rounds: 10, interval: 60)))],
-                        countdown: 0
-                    ))
+                if let demo = demoWorkout {
+                    WatchWorkoutView(plan: WorkoutPlan(type: demo.type, blocks: [MixBlock(block: demo.block)], countdown: 0))
+                } else if let config = demoConfig {
+                    WatchConfigView(config: config)
                 } else {
                     WatchHomeView()
                 }
@@ -23,12 +21,30 @@ struct NoRepWatchApp: App {
         }
     }
 
-    /// Screenshot automation: `simctl launch ... -DemoWorkout 1`. Debug only.
-    private var isDemoWorkout: Bool {
+    /// Screenshot automation: `simctl launch ... -DemoWorkout emom|amrap|tabata`
+    /// or `-DemoConfig emom|tabata`. Debug only.
+    private var demoWorkout: (type: WorkoutType, block: WorkoutBlock)? {
         #if DEBUG
-        return UserDefaults.standard.bool(forKey: "DemoWorkout")
+        switch UserDefaults.standard.string(forKey: "DemoWorkout") {
+        case "emom", "1": return (.emom, .emom(EmomConfig(rounds: 10, interval: 60)))
+        case "amrap": return (.amrap, .amrap(AmrapConfig(duration: 12 * 60)))
+        case "tabata": return (.tabata, .tabata(TabataConfig()))
+        default: return nil
+        }
         #else
-        return false
+        return nil
+        #endif
+    }
+
+    private var demoConfig: WatchConfig? {
+        #if DEBUG
+        switch UserDefaults.standard.string(forKey: "DemoConfig") {
+        case "emom": return WatchConfig(type: .emom)
+        case "tabata": return WatchConfig(type: .tabata)
+        default: return nil
+        }
+        #else
+        return nil
         #endif
     }
 }

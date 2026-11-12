@@ -4,11 +4,15 @@
 
 • New rotate button on the timer screen: switch to the giant landscape clock in one tap, even with rotation lock on
 • App version is now shown at the bottom of Settings
+• Apple Watch: redesigned timer that fits every watch size, with skip, +1 round and pause buttons
+• Apple Watch: tap anywhere to pause, set Tabata work and rest time
 
 ## What's New in 1.4.3 (RU)
 
 • Новая кнопка поворота на экране таймера: огромные цифры в горизонтальном режиме в один тап, даже при блокировке поворота
 • Номер версии теперь виден внизу настроек
+• Apple Watch: новый экран таймера помещается на любые часы, есть кнопки пропуска раунда, +1 раунд и паузы
+• Apple Watch: тап по экрану ставит паузу, для Табаты можно задать время работы и отдыха
 
 ## What's New in 1.4.2 (EN)
 
