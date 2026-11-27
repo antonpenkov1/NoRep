@@ -58,7 +58,13 @@ struct WorkoutView: View {
 
     var body: some View {
         ZStack {
+            // The background reaches the screen edges, so it catches taps in
+            // the safe-area margins too; buttons on top still get their own taps.
             background
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    if store.summary == nil { store.interactor.togglePause() }
+                }
 
             if let summary = store.summary {
                 SummaryView(summary: summary, interactor: store.interactor) {
@@ -67,11 +73,6 @@ struct WorkoutView: View {
             } else {
                 GeometryReader { proxy in
                     ZStack {
-                        // Full-screen tap target: taps on empty space pause/resume,
-                        // buttons on top still get their own taps.
-                        Color.clear
-                            .contentShape(Rectangle())
-                            .onTapGesture { store.interactor.togglePause() }
                         if proxy.size.width > proxy.size.height {
                             landscapeContent(height: proxy.size.height)
                         } else {
@@ -141,7 +142,7 @@ struct WorkoutView: View {
                         .font(.body.weight(.bold))
                         .foregroundStyle(Theme.textSecondary)
                         .frame(width: 36, height: 36)
-                        .background(Theme.card, in: Circle())
+                        .glassSurface(Circle())
                 }
                 .buttonStyle(.plain)
                 Text(store.tick.label)
@@ -168,7 +169,7 @@ struct WorkoutView: View {
                         .font(.body.weight(.bold))
                         .foregroundStyle(Theme.textSecondary)
                         .frame(width: 36, height: 36)
-                        .background(Theme.card, in: Circle())
+                        .glassSurface(Circle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("Portrait"))
@@ -215,7 +216,12 @@ struct WorkoutView: View {
                         .foregroundStyle(Theme.textPrimary)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
-                        .background(Theme.work.opacity(0.18), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .glassSurface(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous),
+                    tint: Theme.work.opacity(0.35),
+                    interactive: true,
+                    fallback: Theme.work.opacity(0.18)
+                )
                         .overlay(
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
                                 .strokeBorder(Theme.work.opacity(0.5), lineWidth: 1.5)
@@ -240,6 +246,12 @@ struct WorkoutView: View {
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 8)
+        // Digits and labels sit on top of the background tap target, so the
+        // whole layout has to catch the tap itself (buttons still win).
+        .contentShape(Rectangle())
+        .onTapGesture {
+            store.interactor.togglePause()
+        }
     }
 
     private func landscapeButton(_ systemImage: String, color: Color, action: @escaping () -> Void) -> some View {
@@ -248,7 +260,7 @@ struct WorkoutView: View {
                 .font(.title3.weight(.bold))
                 .foregroundStyle(color)
                 .frame(width: 64, height: 46)
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .glassSurface(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(.plain)
     }
@@ -312,7 +324,7 @@ struct WorkoutView: View {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
-                    .background(Theme.card.opacity(0.8), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .glassSurface(RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
             .buttonStyle(.plain)
             .padding(.top, 10)
@@ -364,7 +376,12 @@ struct WorkoutView: View {
                 .foregroundStyle(Theme.textPrimary)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 18)
-                .background(Theme.work.opacity(0.18), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .glassSurface(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous),
+                    tint: Theme.work.opacity(0.35),
+                    interactive: true,
+                    fallback: Theme.work.opacity(0.18)
+                )
                 .overlay(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .strokeBorder(Theme.work.opacity(0.5), lineWidth: 1.5)
@@ -432,13 +449,12 @@ struct WorkoutView: View {
             .foregroundStyle(prominent ? Color.black : color)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
-            .background(
-                prominent ? Theme.textPrimary : Theme.card,
-                in: RoundedRectangle(cornerRadius: 16, style: .continuous)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(Theme.cardBorder)
+            .glassSurface(
+                RoundedRectangle(cornerRadius: 16, style: .continuous),
+                tint: prominent ? Theme.textPrimary : nil,
+                interactive: true,
+                fallback: prominent ? Theme.textPrimary : Theme.card,
+                border: Theme.cardBorder
             )
         }
         .buttonStyle(.plain)
@@ -455,7 +471,7 @@ private struct NoteSheet: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Theme.background.ignoresSafeArea()
+                AppBackground()
                 ScrollView {
                     Text(text)
                         .font(.system(.title3, design: .rounded).weight(.semibold))
@@ -527,7 +543,7 @@ private struct SummaryView: View {
                     .foregroundStyle(savedToLibrary ? Theme.work : Theme.textPrimary)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)
-                    .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .glassSurface(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: 16, style: .continuous)
                             .strokeBorder(savedToLibrary ? Theme.work.opacity(0.4) : Theme.cardBorder)
@@ -548,7 +564,7 @@ private struct SummaryView: View {
                         .foregroundStyle(Theme.textPrimary)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
-                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .glassSurface(RoundedRectangle(cornerRadius: 16, style: .continuous))
                         .overlay(
                             RoundedRectangle(cornerRadius: 16, style: .continuous)
                                 .strokeBorder(Theme.cardBorder)
@@ -600,9 +616,10 @@ private struct SummaryView: View {
         .foregroundStyle(summary.isPR ? Color.black : Theme.textPrimary)
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
-        .background(
-            summary.isPR ? Theme.prepare : Theme.card,
-            in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+        .glassSurface(
+            RoundedRectangle(cornerRadius: 12, style: .continuous),
+            tint: summary.isPR ? Theme.prepare : nil,
+            fallback: summary.isPR ? Theme.prepare : Theme.card
         )
     }
 

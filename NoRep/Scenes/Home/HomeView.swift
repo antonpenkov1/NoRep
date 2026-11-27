@@ -35,7 +35,7 @@ struct HomeView: View {
 
     var body: some View {
         ZStack {
-            Theme.background.ignoresSafeArea()
+            AppBackground()
             ScrollView {
                 VStack(spacing: 12) {
                     header
@@ -83,7 +83,7 @@ struct HomeView: View {
                     .font(.title3)
                     .foregroundStyle(Theme.textSecondary)
                     .frame(width: 40, height: 40)
-                    .background(Theme.card, in: Circle())
+                    .glassSurface(Circle())
                     .overlay(Circle().strokeBorder(Theme.cardBorder))
             }
             .buttonStyle(.plain)
@@ -133,7 +133,7 @@ struct HomeView: View {
                             .foregroundStyle(Theme.textPrimary)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
-                            .background(Theme.card, in: Capsule())
+                            .glassSurface(Capsule())
                             .overlay(Capsule().strokeBorder(Theme.cardBorder))
                     }
                     .buttonStyle(.plain)

@@ -2,6 +2,8 @@
 
 ## What's New in 1.4.3 (EN)
 
+• New Liquid Glass look across the app
+• Landscape mode: tap anywhere on the screen to pause, not just the bottom
 • New rotate button on the timer screen: switch to the giant landscape clock in one tap, even with rotation lock on
 • App version is now shown at the bottom of Settings
 • Apple Watch: redesigned timer that fits every watch size, with skip, +1 round and pause buttons
@@ -9,6 +11,8 @@
 
 ## What's New in 1.4.3 (RU)
 
+• Новое оформление в стиле Liquid Glass
+• Горизонтальный режим: пауза по тапу в любом месте экрана, а не только внизу
 • Новая кнопка поворота на экране таймера: огромные цифры в горизонтальном режиме в один тап, даже при блокировке поворота
 • Номер версии теперь виден внизу настроек
 • Apple Watch: новый экран таймера помещается на любые часы, есть кнопки пропуска раунда, +1 раунд и паузы

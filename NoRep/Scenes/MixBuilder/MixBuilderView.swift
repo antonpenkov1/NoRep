@@ -48,7 +48,7 @@ struct MixBuilderView: View {
 
     var body: some View {
         ZStack {
-            Theme.background.ignoresSafeArea()
+            AppBackground()
             VStack(spacing: 0) {
                 nameField
                 if store.viewModel.rows.isEmpty {
@@ -139,7 +139,7 @@ struct MixBuilderView: View {
                     }
                     .padding(.vertical, 4)
                 }
-                .listRowBackground(Theme.card)
+                .listRowBackground(GlassRowBackground())
             }
             .onDelete { store.interactor.delete(at: $0) }
             .onMove { store.interactor.move(from: $0, to: $1) }
@@ -243,7 +243,7 @@ private struct BlockEditorView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Theme.background.ignoresSafeArea()
+                AppBackground()
                 ScrollView {
                     VStack(spacing: 14) {
                         Picker("Type", selection: $kind) {

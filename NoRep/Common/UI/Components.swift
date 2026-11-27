@@ -111,12 +111,14 @@ struct BigButton: View {
             .font(.system(.headline, design: .rounded).weight(.heavy))
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
-            .background(color, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(borderColor ?? .clear, lineWidth: 1.5)
-            )
             .foregroundStyle(textColor)
+            .glassSurface(
+                RoundedRectangle(cornerRadius: 16, style: .continuous),
+                tint: color == .clear ? nil : color,
+                interactive: true,
+                fallback: color,
+                border: borderColor
+            )
         }
         .buttonStyle(.plain)
     }
@@ -131,10 +133,62 @@ struct Card<Content: View>: View {
         content
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .strokeBorder(Theme.cardBorder)
+            .glassSurface(RoundedRectangle(cornerRadius: 18, style: .continuous), border: Theme.cardBorder)
+    }
+}
+
+// MARK: - Liquid Glass
+
+extension View {
+    /// Liquid Glass on iOS 26 and later. Earlier systems keep the flat
+    /// card colour (plus an optional hairline border) the app used before.
+    @ViewBuilder
+    func glassSurface<S: Shape>(
+        _ shape: S,
+        tint: Color? = nil,
+        interactive: Bool = false,
+        fallback: Color = Theme.card,
+        border: Color? = nil
+    ) -> some View {
+        if #available(iOS 26, *) {
+            glassEffect(.regular.tint(tint).interactive(interactive), in: shape)
+        } else {
+            background(fallback, in: shape)
+                .overlay(shape.stroke(border ?? .clear, lineWidth: 1))
+        }
+    }
+}
+
+/// Row background for the inset-grouped lists.
+struct GlassRowBackground: View {
+    var body: some View {
+        Rectangle()
+            .fill(.clear)
+            .glassSurface(Rectangle())
+    }
+}
+
+// MARK: - App background
+
+/// Near-black with two soft colour glows: Liquid Glass needs something
+/// behind it to bend, a flat black backdrop makes it look like grey plastic.
+struct AppBackground: View {
+    var body: some View {
+        ZStack {
+            Theme.background
+            RadialGradient(
+                colors: [Theme.accent.opacity(0.22), .clear],
+                center: .topLeading,
+                startRadius: 0,
+                endRadius: 460
             )
+            RadialGradient(
+                colors: [Theme.rest.opacity(0.16), .clear],
+                center: .bottomTrailing,
+                startRadius: 0,
+                endRadius: 520
+            )
+        }
+        .ignoresSafeArea()
     }
 }

@@ -40,7 +40,7 @@ struct SettingsView: View {
 
     var body: some View {
         ZStack {
-            Theme.background.ignoresSafeArea()
+            AppBackground()
             ScrollView {
                 VStack(spacing: 14) {
                     iconSection

@@ -41,7 +41,7 @@ struct HistoryView: View {
 
     var body: some View {
         ZStack {
-            Theme.background.ignoresSafeArea()
+            AppBackground()
             if store.viewModel.isEmpty {
                 emptyState
             } else {
@@ -96,7 +96,7 @@ struct HistoryView: View {
                         rowView(row)
                     }
                     .buttonStyle(.plain)
-                    .listRowBackground(Theme.card)
+                    .listRowBackground(GlassRowBackground())
                 }
                 .onDelete { offsets in
                     let ids = offsets.map { store.viewModel.rows[$0].id }
@@ -139,7 +139,7 @@ struct HistoryView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .glassSurface(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .strokeBorder(Theme.cardBorder)
@@ -169,7 +169,7 @@ struct HistoryView: View {
             }
         }
         .padding(14)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .glassSurface(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .strokeBorder(Theme.cardBorder)
@@ -251,7 +251,7 @@ private struct HistoryDetailView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Theme.background.ignoresSafeArea()
+                AppBackground()
                 ScrollView {
                     VStack(spacing: 14) {
                         scoreCard

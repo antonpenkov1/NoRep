@@ -34,7 +34,7 @@ struct BenchmarksView: View {
 
     var body: some View {
         ZStack {
-            Theme.background.ignoresSafeArea()
+            AppBackground()
             List {
                 ForEach(store.viewModel.sections) { section in
                     Section {
@@ -45,7 +45,7 @@ struct BenchmarksView: View {
                                 rowView(row)
                             }
                             .buttonStyle(.plain)
-                            .listRowBackground(Theme.card)
+                            .listRowBackground(GlassRowBackground())
                         }
                     } header: {
                         Text(section.title)
@@ -107,7 +107,7 @@ private struct BenchmarkSheet: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Theme.background.ignoresSafeArea()
+                AppBackground()
                 VStack(spacing: 16) {
                     Card {
                         VStack(alignment: .leading, spacing: 10) {

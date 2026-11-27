@@ -34,7 +34,7 @@ struct MyWODsView: View {
 
     var body: some View {
         ZStack {
-            Theme.background.ignoresSafeArea()
+            AppBackground()
             if store.viewModel.isEmpty {
                 emptyState
             } else {
@@ -83,7 +83,7 @@ struct MyWODsView: View {
                     .padding(.vertical, 4)
                 }
                 .buttonStyle(.plain)
-                .listRowBackground(Theme.card)
+                .listRowBackground(GlassRowBackground())
             }
             .onDelete { offsets in
                 let ids = offsets.map { store.viewModel.rows[$0].id }
@@ -119,7 +119,7 @@ private struct StartWODSheet: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Theme.background.ignoresSafeArea()
+                AppBackground()
                 VStack(spacing: 16) {
                     Card {
                         VStack(alignment: .leading, spacing: 10) {
