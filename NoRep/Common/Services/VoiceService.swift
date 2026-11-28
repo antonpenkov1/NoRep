@@ -13,7 +13,7 @@ final class VoiceService {
     }
 
     func speak(_ text: String) {
-        guard isEnabled else { return }
+        guard isEnabled, !SoundService.isMutedForTests else { return }
         synthesizer.stopSpeaking(at: .immediate)
         let utterance = AVSpeechUtterance(string: text)
         utterance.rate = 0.52

@@ -199,9 +199,25 @@ struct WorkoutView: View {
             }
 
             HStack(spacing: 12) {
-                landscapeButton("flag.checkered", color: Theme.accent) {
-                    store.interactor.finishEarly()
+                HoldButton(action: { store.interactor.finishEarly() }) { progress, showsHint in
+                    // Both stay in the tree: swapping views mid-press would
+                    // restart the hold.
+                    ZStack {
+                        Image(systemName: "flag.checkered")
+                            .font(.title3.weight(.bold))
+                            .opacity(showsHint ? 0 : 1)
+                        Text("Hold 3 s")
+                            .font(.system(.caption, design: .rounded).weight(.heavy))
+                            .opacity(showsHint ? 1 : 0)
+                    }
+                    .foregroundStyle(Theme.accent)
+                    .frame(width: 64, height: 46)
+                    .background(HoldProgressFill(progress: progress))
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .glassSurface(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
+                .accessibilityLabel(Text("Finish"))
+                .accessibilityIdentifier("finish-hold")
                 if store.tick.showsRoundButton {
                     Button {
                         store.interactor.addRound()
@@ -400,13 +416,16 @@ struct WorkoutView: View {
 
     private var controls: some View {
         HStack(spacing: 12) {
-            controlButton(
-                systemImage: "flag.checkered",
-                label: "Finish",
-                color: Theme.accent
-            ) {
-                store.interactor.finishEarly()
+            HoldButton(action: { store.interactor.finishEarly() }) { progress, showsHint in
+                controlLabel(
+                    systemImage: "flag.checkered",
+                    label: showsHint ? "Hold 3 s" : "Finish",
+                    color: Theme.accent,
+                    holdProgress: progress
+                )
             }
+            .accessibilityLabel(Text("Finish"))
+                .accessibilityIdentifier("finish-hold")
 
             controlButton(
                 systemImage: store.tick.state == .paused ? "play.fill" : "pause.fill",
@@ -434,30 +453,42 @@ struct WorkoutView: View {
 
     private func controlButton(
         systemImage: String,
-        label: String,
+        label: LocalizedStringKey,
         color: Color,
         prominent: Bool = false,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            VStack(spacing: 6) {
-                Image(systemName: systemImage)
-                    .font(.title2.weight(.bold))
-                Text(label)
-                    .font(.system(.caption2, design: .rounded).weight(.bold))
-            }
-            .foregroundStyle(prominent ? Color.black : color)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 14)
-            .glassSurface(
-                RoundedRectangle(cornerRadius: 16, style: .continuous),
-                tint: prominent ? Theme.textPrimary : nil,
-                interactive: true,
-                fallback: prominent ? Theme.textPrimary : Theme.card,
-                border: Theme.cardBorder
-            )
+            controlLabel(systemImage: systemImage, label: label, color: color, prominent: prominent)
         }
         .buttonStyle(.plain)
+    }
+
+    private func controlLabel(
+        systemImage: String,
+        label: LocalizedStringKey,
+        color: Color,
+        prominent: Bool = false,
+        holdProgress: Double = 0
+    ) -> some View {
+        VStack(spacing: 6) {
+            Image(systemName: systemImage)
+                .font(.title2.weight(.bold))
+            Text(label)
+                .font(.system(.caption2, design: .rounded).weight(.bold))
+        }
+        .foregroundStyle(prominent ? Color.black : color)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 14)
+        .background(HoldProgressFill(progress: holdProgress))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .glassSurface(
+            RoundedRectangle(cornerRadius: 16, style: .continuous),
+            tint: prominent ? Theme.textPrimary : nil,
+            interactive: true,
+            fallback: prominent ? Theme.textPrimary : Theme.card,
+            border: Theme.cardBorder
+        )
     }
 }
 

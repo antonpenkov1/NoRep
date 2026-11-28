@@ -27,9 +27,18 @@ final class SoundService {
     }
 
     func play(_ cue: Cue) {
-        guard isEnabled, let player = players[cue] else { return }
+        guard isEnabled, !Self.isMutedForTests, let player = players[cue] else { return }
         player.currentTime = 0
         player.play()
+    }
+
+    /// UI tests launch with `-MuteSounds 1` so a test run stays silent. Debug only.
+    static var isMutedForTests: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "MuteSounds")
+        #else
+        return false
+        #endif
     }
 
     /// Two quick hits of the same cue, used for the 10-seconds-left warning.
@@ -43,6 +52,7 @@ final class SoundService {
     /// Call when a workout starts: keeps audio running in background so cues fire
     /// and segment transitions keep updating even with the screen locked.
     func beginWorkoutSession() {
+        guard !Self.isMutedForTests else { return }
         try? AVAudioSession.sharedInstance().setActive(true)
         if keepAlivePlayer == nil, let url = Bundle.main.url(forResource: "silence", withExtension: "wav") {
             keepAlivePlayer = try? AVAudioPlayer(contentsOf: url)

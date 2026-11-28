@@ -137,6 +137,64 @@ struct Card<Content: View>: View {
     }
 }
 
+// MARK: - Hold to confirm
+
+/// Fires only after a continuous press, so a stray tap mid-workout cannot
+/// end it. A quick tap only flashes the hint and does not reach the
+/// tap-to-pause area underneath.
+struct HoldButton<Content: View>: View {
+    var duration: TimeInterval = 3
+    let action: () -> Void
+    @ViewBuilder let content: (_ progress: Double, _ showsHint: Bool) -> Content
+
+    @State private var progress = 0.0
+    @State private var showsHint = false
+
+    var body: some View {
+        content(progress, showsHint)
+            .contentShape(Rectangle())
+            .onTapGesture { flashHint() }
+            .onLongPressGesture(minimumDuration: duration, maximumDistance: 60) {
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                action()
+            } onPressingChanged: { pressing in
+                if pressing {
+                    showsHint = false
+                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    withAnimation(.linear(duration: duration)) { progress = 1 }
+                } else {
+                    withAnimation(.easeOut(duration: 0.2)) { progress = 0 }
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint(Text("Hold to finish"))
+            .accessibilityAction { action() }
+    }
+
+    private func flashHint() {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        withAnimation(.easeOut(duration: 0.15)) { showsHint = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            withAnimation(.easeIn(duration: 0.2)) { showsHint = false }
+        }
+    }
+}
+
+/// Fill that grows from the left while a HoldButton is pressed.
+struct HoldProgressFill: View {
+    let progress: Double
+    var color: Color = Theme.accent
+
+    var body: some View {
+        GeometryReader { proxy in
+            color.opacity(0.45)
+                .frame(width: proxy.size.width * progress)
+        }
+        .allowsHitTesting(false)
+    }
+}
+
 // MARK: - Liquid Glass
 
 extension View {

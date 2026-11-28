@@ -2,6 +2,7 @@
 
 ## What's New in 1.4.3 (EN)
 
+• Finish now needs a 3-second hold, so a stray tap can't end your workout
 • New Liquid Glass look across the app
 • Landscape mode: tap anywhere on the screen to pause, not just the bottom
 • New rotate button on the timer screen: switch to the giant landscape clock in one tap, even with rotation lock on
@@ -11,6 +12,7 @@
 
 ## What's New in 1.4.3 (RU)
 
+• Чтобы завершить тренировку, теперь нужно держать кнопку финиша 3 секунды, случайный тап её не остановит
 • Новое оформление в стиле Liquid Glass
 • Горизонтальный режим: пауза по тапу в любом месте экрана, а не только внизу
 • Новая кнопка поворота на экране таймера: огромные цифры в горизонтальном режиме в один тап, даже при блокировке поворота
