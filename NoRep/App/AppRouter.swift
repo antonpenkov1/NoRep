@@ -8,25 +8,47 @@ enum Route: Hashable {
     case settings
     case benchmarks
     case myWODs
+    case exerciseProgress(String)
 }
 
-/// Owns the navigation stack. Scene routers push routes through it,
-/// keeping navigation concerns out of interactors and presenters.
+enum AppTab: Hashable {
+    case timers
+    case week
+    case progress
+}
+
+/// Owns the tab selection and one navigation stack per tab. Scene routers push
+/// routes through it, keeping navigation concerns out of interactors and presenters.
+/// push/pop act on the stack of the selected tab.
 @MainActor
 final class AppRouter: ObservableObject {
-    @Published var path = NavigationPath()
+    @Published var selectedTab: AppTab = .timers
+    @Published var timersPath = NavigationPath()
+    @Published var weekPath = NavigationPath()
+    @Published var progressPath = NavigationPath()
 
     func push(_ route: Route) {
-        path.append(route)
+        switch selectedTab {
+        case .timers: timersPath.append(route)
+        case .week: weekPath.append(route)
+        case .progress: progressPath.append(route)
+        }
     }
 
     func pop() {
-        guard !path.isEmpty else { return }
-        path.removeLast()
+        switch selectedTab {
+        case .timers: if !timersPath.isEmpty { timersPath.removeLast() }
+        case .week: if !weekPath.isEmpty { weekPath.removeLast() }
+        case .progress: if !progressPath.isEmpty { progressPath.removeLast() }
+        }
     }
 
     func popToRoot() {
-        path = NavigationPath()
+        switch selectedTab {
+        case .timers: timersPath = NavigationPath()
+        case .week: weekPath = NavigationPath()
+        case .progress: progressPath = NavigationPath()
+        }
     }
 
     @ViewBuilder
@@ -46,6 +68,8 @@ final class AppRouter: ObservableObject {
             BenchmarksView(router: self)
         case .myWODs:
             MyWODsView(router: self)
+        case .exerciseProgress(let name):
+            ExerciseProgressView(name: name)
         }
     }
 }

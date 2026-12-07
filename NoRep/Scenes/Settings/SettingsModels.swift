@@ -25,6 +25,7 @@ enum SettingsModels {
             var halfwayEnabled: Bool
             var healthEnabled: Bool
             var healthAvailable: Bool
+            var weightUnit: WeightUnit
         }
 
         struct ViewModel: Equatable {
@@ -36,6 +37,7 @@ enum SettingsModels {
             var halfwayEnabled: Bool
             var healthEnabled: Bool
             var healthAvailable: Bool
+            var weightUnit: WeightUnit
         }
     }
 }

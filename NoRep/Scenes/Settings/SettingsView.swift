@@ -10,7 +10,8 @@ final class SettingsViewStore: ObservableObject {
         voiceEnabled: false,
         halfwayEnabled: true,
         healthEnabled: false,
-        healthAvailable: false
+        healthAvailable: false,
+        weightUnit: .kg
     )
 
     var interactor: SettingsBusinessLogic!
@@ -45,6 +46,7 @@ struct SettingsView: View {
                 VStack(spacing: 14) {
                     iconSection
                     soundSection
+                    unitsSection
                     extrasSection
                     Text(versionText)
                         .font(.footnote)
@@ -97,6 +99,31 @@ struct SettingsView: View {
                         .buttonStyle(.plain)
                     }
                 }
+            }
+        }
+    }
+
+    private var unitsSection: some View {
+        Card {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Weight")
+                        .foregroundStyle(Theme.textPrimary)
+                    Text("For the training log in Week")
+                        .font(.system(.footnote, design: .rounded))
+                        .foregroundStyle(Theme.textSecondary)
+                }
+                Spacer()
+                Picker("Weight", selection: Binding(
+                    get: { store.viewModel.weightUnit },
+                    set: { store.interactor.setWeightUnit($0) }
+                )) {
+                    ForEach(WeightUnit.allCases) { unit in
+                        Text(unit.symbol).tag(unit)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .frame(width: 120)
             }
         }
     }

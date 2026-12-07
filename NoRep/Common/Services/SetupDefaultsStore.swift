@@ -20,6 +20,7 @@ final class SetupDefaultsStore {
         var voiceEnabled: Bool? = nil
         var halfwayEnabled: Bool? = nil
         var healthEnabled: Bool? = nil
+        var weightUnit: WeightUnit? = nil
     }
 
     private let key = "norep.setup.v1"
@@ -99,6 +100,12 @@ final class SetupDefaultsStore {
     var healthEnabled: Bool {
         get { stored.healthEnabled ?? false }
         set { stored.healthEnabled = newValue; persist() }
+    }
+
+    /// Defaults to pounds where the locale measures in US units.
+    var weightUnit: WeightUnit {
+        get { stored.weightUnit ?? (Locale.current.measurementSystem == .us ? .lb : .kg) }
+        set { stored.weightUnit = newValue; persist() }
     }
 
     private func persist() {

@@ -8,6 +8,7 @@ protocol SettingsBusinessLogic {
     func setVoice(enabled: Bool)
     func setHalfway(enabled: Bool)
     func setHealth(enabled: Bool)
+    func setWeightUnit(_ unit: WeightUnit)
 }
 
 @MainActor
@@ -74,6 +75,11 @@ final class SettingsInteractor: SettingsBusinessLogic {
         }
     }
 
+    func setWeightUnit(_ unit: WeightUnit) {
+        defaultsStore.weightUnit = unit
+        present()
+    }
+
     private func present(optimisticIcon: String?? = nil) {
         presenter.presentLoad(.init(
             selectedIcon: optimisticIcon ?? UIApplication.shared.alternateIconName,
@@ -81,7 +87,8 @@ final class SettingsInteractor: SettingsBusinessLogic {
             voiceEnabled: defaultsStore.voiceEnabled,
             halfwayEnabled: defaultsStore.halfwayEnabled,
             healthEnabled: defaultsStore.healthEnabled,
-            healthAvailable: HealthKitService.shared.isAvailable
+            healthAvailable: HealthKitService.shared.isAvailable,
+            weightUnit: defaultsStore.weightUnit
         ))
     }
 }

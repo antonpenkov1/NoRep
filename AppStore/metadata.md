@@ -1,5 +1,25 @@
 # NoRep — App Store Metadata
 
+## What's New in 1.5 (EN)
+
+• Week: plan your training days and log what you actually did
+• Log weights set by set. Last time's numbers show in every set, and one tap repeats them
+• Pick weight and reps with wheels, − / + buttons or quick presets, or type them in
+• Plan a day by picking exercises from the list or attaching a saved WOD
+• Progress: a chart for every lift with your best set and estimated 1RM
+• Free notes and a rating for each day
+• kg or lb, switch in Settings
+
+## What's New in 1.5 (RU)
+
+• Неделя: планируйте тренировки и записывайте, что сделали
+• Веса по подходам. В каждом подходе видно, сколько было в прошлый раз, повторить можно одним тапом
+• Вес и повторы выбираются колёсиками, кнопками − и + или быстрыми кнопками, можно и вписать
+• План дня собирается из списка упражнений или из сохранённого WOD
+• Прогресс: график по каждому упражнению, лучший подход и расчётный максимум
+• Свободные заметки и оценка каждого дня
+• Килограммы или фунты, переключается в настройках
+
 ## What's New in 1.4.3 (EN)
 
 • Finish now needs a 3-second hold, so a stray tap can't end your workout

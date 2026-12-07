@@ -84,6 +84,8 @@ struct WorkoutView: View {
         }
         .navigationBarBackButtonHidden(true)
         .toolbar(isLandscape && store.summary == nil ? .hidden : .visible, for: .navigationBar)
+        // The workout owns the whole screen: no tab bar under the controls.
+        .toolbar(.hidden, for: .tabBar)
         .toolbar {
             if store.summary == nil {
                 ToolbarItem(placement: .topBarLeading) {

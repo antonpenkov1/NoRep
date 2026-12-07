@@ -11,11 +11,33 @@ struct NoRepApp: App {
 
     var body: some Scene {
         WindowGroup {
-            NavigationStack(path: $router.path) {
-                HomeView(router: router)
-                    .navigationDestination(for: Route.self) { route in
-                        router.destination(for: route)
-                    }
+            TabView(selection: $router.selectedTab) {
+                NavigationStack(path: $router.timersPath) {
+                    HomeView(router: router)
+                        .navigationDestination(for: Route.self) { route in
+                            router.destination(for: route)
+                        }
+                }
+                .tabItem { Label("Timers", systemImage: "timer") }
+                .tag(AppTab.timers)
+
+                NavigationStack(path: $router.weekPath) {
+                    WeekView(router: router)
+                        .navigationDestination(for: Route.self) { route in
+                            router.destination(for: route)
+                        }
+                }
+                .tabItem { Label("Week", systemImage: "calendar") }
+                .tag(AppTab.week)
+
+                NavigationStack(path: $router.progressPath) {
+                    LiftsView(router: router)
+                        .navigationDestination(for: Route.self) { route in
+                            router.destination(for: route)
+                        }
+                }
+                .tabItem { Label("Progress", systemImage: "chart.line.uptrend.xyaxis") }
+                .tag(AppTab.progress)
             }
             .preferredColorScheme(.dark)
             .tint(Theme.accent)
@@ -83,6 +105,18 @@ struct NoRepApp: App {
             history.add(WorkoutResult(date: Date().addingTimeInterval(-86400), title: "For Time", detail: "FOR TIME cap 12:00", totalSeconds: 583, rounds: 5))
             history.add(WorkoutResult(date: Date().addingTimeInterval(-3600), title: "AMRAP", detail: "AMRAP 12:00", totalSeconds: 720, rounds: 11))
             route = .history
+        case "week":
+            seedTrainingDemo()
+            router.selectedTab = .week
+            route = nil
+        case "progress":
+            seedTrainingDemo()
+            router.selectedTab = .progress
+            route = nil
+        case "exercise":
+            seedTrainingDemo()
+            router.selectedTab = .progress
+            route = .exerciseProgress("Back Squat")
         default:
             route = nil
         }
@@ -93,4 +127,53 @@ struct NoRepApp: App {
         }
         #endif
     }
+
+    #if DEBUG
+    /// Five weeks of steadily heavier squats plus today's half-done session.
+    private func seedTrainingDemo() {
+        let store = TrainingStore.shared
+        store.clear()
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: Date())
+        func day(_ offset: Int) -> Date { cal.date(byAdding: .day, value: offset, to: today)! }
+        func sets(_ weight: Double, _ reps: Int, _ count: Int) -> [LoggedSet] {
+            (0..<count).map { _ in LoggedSet(weightKg: weight, reps: reps, done: true) }
+        }
+        let squats: [Double] = [75, 77.5, 80, 80, 82.5]
+        for (week, weight) in squats.enumerated() {
+            let offset = -7 * (squats.count - week) + 2
+            var log = DayLog(day: day(offset))
+            log.exercises = [
+                LoggedExercise(name: "Back Squat", sets: sets(weight, 5, 4) + [LoggedSet(weightKg: weight + 5, reps: 3, done: true)]),
+                LoggedExercise(name: "Strict Press", sets: sets(40 + Double(week) * 1.25, 5, 3))
+            ]
+            log.note = week == 3 ? "Slept badly, kept the weight" : ""
+            log.rating = [3, 4, 4, 2, 5][week]
+            store.save(log)
+
+            var pull = DayLog(day: day(offset + 2))
+            pull.exercises = [LoggedExercise(name: "Deadlift", sets: sets(110 + Double(week) * 5, 3, 3))]
+            pull.rating = 4
+            store.save(pull)
+        }
+        var todayLog = DayLog(day: today)
+        todayLog.plan = "Back squat 5 × 5 at 85, then Fran"
+        todayLog.note = "Felt strong on the warm-up"
+        todayLog.exercises = [LoggedExercise(name: "Back Squat", sets: [
+            LoggedSet(weightKg: 85, reps: 5, done: true),
+            LoggedSet(weightKg: 85, reps: 5, done: true),
+            LoggedSet(), LoggedSet(), LoggedSet()
+        ])]
+        todayLog.plannedWOD = WorkoutPlan(
+            type: .forTime,
+            blocks: [MixBlock(block: .forTime(ForTimeConfig(isCapEnabled: true, timeCap: 600)), note: "21-15-9 thrusters 43 kg, pull-ups")],
+            countdown: 10,
+            customName: "Fran"
+        )
+        store.save(todayLog)
+        var tomorrow = DayLog(day: day(1))
+        tomorrow.plan = "Deadlift 3 × 3, row intervals"
+        store.save(tomorrow)
+    }
+    #endif
 }

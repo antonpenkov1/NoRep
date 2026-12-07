@@ -54,7 +54,6 @@ struct HomeView: View {
                     }
                     myWODsButton
                     benchmarksButton
-                    historyButton
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
@@ -87,6 +86,7 @@ struct HomeView: View {
                     .overlay(Circle().strokeBorder(Theme.cardBorder))
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(Text("Settings"))
             .padding(.top, 8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -199,29 +199,6 @@ struct HomeView: View {
             }
         }
         .buttonStyle(.plain)
-    }
-
-    private var historyButton: some View {
-        Button {
-            store.router.routeToHistory()
-        } label: {
-            Card {
-                HStack {
-                    Image(systemName: "clock.arrow.circlepath")
-                        .font(.title3)
-                        .foregroundStyle(Theme.textSecondary)
-                    Text(store.viewModel.historyLine)
-                        .font(.system(.body, design: .rounded).weight(.medium))
-                        .foregroundStyle(Theme.textSecondary)
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.bold))
-                        .foregroundStyle(Theme.textSecondary)
-                }
-            }
-        }
-        .buttonStyle(.plain)
-        .padding(.top, 8)
     }
 }
 

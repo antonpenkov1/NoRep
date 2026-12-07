@@ -36,7 +36,8 @@ final class SettingsPresenter: SettingsPresentationLogic {
             voiceEnabled: response.voiceEnabled,
             halfwayEnabled: response.halfwayEnabled,
             healthEnabled: response.healthEnabled,
-            healthAvailable: response.healthAvailable
+            healthAvailable: response.healthAvailable,
+            weightUnit: response.weightUnit
         ))
     }
 }
